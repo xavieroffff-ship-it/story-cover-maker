@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#181c3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Story Cover Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&family=Noto+Serif+Bengali:wght@500;700&family=Tiro+Bangla&family=Baloo+Da+2:wght@500;700&family=Galada&family=Atma:wght@500;700&family=Mina:wght@400;700&family=Anek+Bangla:wght@500;700&family=Noto+Sans+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6FB;--card:#fff;--ink:#17193A;--mute:#5E6384;--line:#DDE1EF;--brand:#B3202A;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1226;--card:#191D3A;--ink:#EEF0FA;--mute:#A3A8C9;--line:#2B3057;--brand:#E0525B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1226;--card:#191D3A;--ink:#EEF0FA;--mute:#A3A8C9;--line:#2B3057;--brand:#E0525B;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Hind Siliguri",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:26px}
+.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+label{display:block;margin:10px 0 3px;font-size:14px;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:64px}
+input[type=range]{padding:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--ink);font-size:15px}
+.chk input{width:auto}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:var(--on);cursor:pointer}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#res{margin-top:12px}
+#res img{width:100%;border-radius:8px;display:block;margin-top:6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:6px}
+.th{padding:0;background:var(--bg);border:2px solid var(--line);border-radius:8px;overflow:hidden;color:var(--ink);font-weight:500;text-align:center;font-size:12px}
+.th canvas{display:block;width:100%;height:auto;border-radius:0}
+.th span{display:block;padding:2px 2px 4px;line-height:1.3}
+.th.on{border-color:var(--brand)}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{flex:1;padding:8px 6px;font-size:15px}.tabs button.on{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.pane[hidden]{display:none}
+.grid>.card:first-child{position:sticky;top:8px;z-index:3}
+@media(max-width:820px){.grid{display:block}.grid>.card:first-child{top:0;padding:8px;margin-bottom:12px}.grid>.card:first-child canvas{max-height:30vh;width:auto;max-width:100%;margin:0 auto}}
+canvas[hidden]{display:none}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 28%}
+
+.sec{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.hint{font-size:13px;color:var(--mute);margin:0 0 6px}
+.tabs button{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Story Cover Maker</h1>
+<p class="sub">Type your story title, add your photos or pick a stylish background, and download a 1200×750 cover. Faceless illustrated characters only, no real people.</p>
+<div class="grid">
+<div class="card">
+<canvas id="cv" width="1200" height="750"></canvas>
+<div class="btns" style="margin:10px 0 0"><button id="dj">Download JPG</button><button id="dp" class="g">Download PNG</button></div>
+<div id="res" hidden><div id="info" class="note"></div><a id="dl" class="note" download>If the download doesn't start, tap here</a><img id="out" alt="Generated cover"><div class="note">If it still doesn't download, press and hold the image (or right-click) and save it.</div></div>
+</div>
+<div class="card">
+
+
+<div class="sec" style="margin-top:0;border-top:0;padding-top:0">Upload photos</div>
+<label for="bgfile">Choose files: 1 photo = background, 2–9 photos = collage</label>
+<input type="file" id="bgfile" accept="image/*" multiple>
+<div style="height:12px"></div>
+<div class="tabs"><button type="button" class="on" data-t="pSize">Size</button><button type="button" class="g" data-t="pPhoto">Photos</button><button type="button" class="g" data-t="pBg">Background</button><button type="button" class="g" data-t="pText">Text</button><button type="button" class="g" data-t="pChar">Character</button><button type="button" class="g" data-t="pFace">Face Blur</button></div>
+
+<div class="pane" id="pSize">
+<div class="sec">Canvas size &amp; ratio</div>
+<label for="fmt">Choose a format</label>
+<select id="fmt">
+<option value="1200x750">Website thumbnail: 1200×750 (8:5)</option>
+<option value="1080x1350">Facebook post (mobile): 1080×1350 (4:5)</option>
+<option value="1080x1080">Instagram post (square): 1080×1080 (1:1)</option>
+<option value="1080x1350i">Instagram post (portrait): 1080×1350 (4:5)</option>
+</select>
+<div class="note" id="fmtnote">Current size: 1200×750</div>
+<div class="note">Your text, characters, photos and collage are re-arranged automatically when you switch the size. Backgrounds are scaled to fill the new shape.</div>
+</div>
+
+<div class="pane" id="pPhoto" hidden>
+
+<div id="colpan" hidden>
+<div class="sec">Collage (2–9 photos)</div>
+<div class="note fm"></div>
+<label for="lay">Collage layout</label><select id="lay"><option value="grid">Equal grid</option><option value="hero">One large + small ones</option><option value="cols">Tall side-by-side columns</option><option value="polaroid">Scattered polaroids</option><option value="diag">Diagonal slices</option></select>
+<div class="row"><div><label for="gap">Gap</label><input type="range" id="gap" min="0" max="50" value="14"></div><div><label for="rad">Corner radius</label><input type="range" id="rad" min="0" max="80" value="16"></div></div>
+<label for="colbg">Collage backdrop colour</label><select id="colbg"><option value="#111318">Black</option><option value="#ffffff">White</option><option value="#f3ead8">Cream</option><option value="#1d2a5b">Blue</option><option value="#7a1420">Red</option><option value="#1c4d3a">Green</option></select>
+<div class="btns"><button id="ccyc" type="button" class="g">Change photo order</button></div>
+</div>
+
+<div id="crop" hidden>
+<div class="sec">Single photo: position &amp; effects</div>
+<label for="zoom">Zoom (crop): <span id="zv">100</span>%</label><input type="range" id="zoom" min="100" max="300" value="100">
+<label for="px">Move left / right</label><input type="range" id="px" min="0" max="100" value="50">
+<label for="sx">Shift left / right (fine): <span id="sxv">0</span>%</label>
+<div class="row"><button type="button" class="g" id="shl">◀ Left</button><button type="button" class="g" id="shr">Right ▶</button></div>
+<input type="range" id="sx" min="-40" max="40" value="0">
+<label for="py">Move up / down</label><input type="range" id="py" min="0" max="100" value="50">
+<label for="blur">Blur whole photo (optional, no zoom): <span id="bv">0</span></label><input type="range" id="blur" min="0" max="60" value="0">
+<label for="dark">Darken photo: <span id="dkv">0</span>%</label><input type="range" id="dark" min="0" max="80" value="0">
+<div class="note fm"></div><div class="note">Faces and the area around them are blurred automatically; the body stays sharp. Drag on the preview to adjust the position.</div>
+</div>
+<div class="btns"><button id="clr" type="button" class="g">Remove uploaded photos</button></div>
+</div>
+
+<div class="pane" id="pBg" hidden>
+<div class="sec">Stylish background</div>
+<p class="hint">Tap a preset to use it. Choosing one replaces any uploaded photo.</p>
+<div id="gal"></div>
+<div class="row"><div><label for="scene">Background style</label><select id="scene">
+<optgroup label="Scenes"><option value="window">Night window</option><option value="balcony">Evening balcony</option><option value="stage">Stage &amp; spotlight</option><option value="door">Half-open door</option><option value="city">Night city</option><option value="sea">Sea at dusk</option><option value="rain">Rainy glass</option><option value="theatre">Theatre curtain</option></optgroup>
+<optgroup label="Patterns &amp; light"><option value="aurora">Aurora light</option><option value="bokeh">Sparkling bokeh</option><option value="rays">Light rays</option><option value="stripes">Slanted stripes</option><option value="tri">Geometric triangles</option><option value="waves">Waves</option><option value="neon">Neon grid</option><option value="mandala">Floral pattern</option><option value="stars">Starry sky</option><option value="brush">Brush strokes</option><option value="grain">Film grain</option><option value="mesh">Colour mesh</option></optgroup>
+<optgroup label="More"><option value="mountain">Mountains</option><option value="river">River &amp; boat</option><option value="kash">Kash flower field</option><option value="lantern">Lamps &amp; lanterns</option><option value="firefly">Fireflies at night</option><option value="petals">Flower petals</option><option value="moon">Moonlit night</option><option value="sunset">Sunset</option><option value="hearts">Heart bokeh</option><option value="vintage">Old paper</option></optgroup>
+</select></div>
+<div><label for="mood">Colour mood</label><select id="mood"><option value="night">Blue night</option><option value="dusk">Twilight</option><option value="crimson">Deep red</option><option value="forest">Deep green</option><option value="plum">Purple</option><option value="rose">Pink</option><option value="ocean">Ocean blue</option><option value="gold">Golden</option><option value="mono">Grey</option></select></div></div>
+<label class="chk"><input type="checkbox" id="fin" checked> Finishing (darker corners and light grain)</label>
+<div class="btns"><button id="shuf" type="button" class="g">Shuffle design</button></div>
+</div>
+
+<div class="pane" id="pText" hidden>
+<div class="sec">Story title</div>
+<label for="title">Story title (press Enter for a new line)</label>
+<textarea id="title">গল্পের নাম এখানে</textarea>
+<div class="row"><div><label for="tpos">Text position</label><select id="tpos"><option value="bl">Bottom left</option><option value="bc">Bottom centre</option><option value="top">Top centre</option></select></div>
+<div><label for="tcol">Text colour</label><select id="tcol"><option value="#ffffff">White</option><option value="#ffd98a">Light gold</option><option value="#ffb3c8">Pink</option><option value="#b9f0ff">Sky blue</option></select></div></div>
+<label for="font">Font</label><select id="font"><option value="Noto Serif Bengali">Noto Serif (storybook)</option><option value="Tiro Bangla">Tiro Bangla (classic)</option><option value="Baloo Da 2">Baloo Da (round &amp; bold)</option><option value="Galada">Galada (handwritten)</option><option value="Atma">Atma (playful)</option><option value="Mina">Mina</option><option value="Anek Bangla">Anek Bangla (modern)</option><option value="Noto Sans Bengali">Noto Sans</option><option value="Hind Siliguri">Hind Siliguri</option></select>
+<label for="size">Text size: <span id="sv">64</span></label><input type="range" id="size" min="34" max="96" value="64">
+<label class="chk"><input type="checkbox" id="showt" checked> Show story title</label>
+<label class="chk"><input type="checkbox" id="site"> Show "গল্পের বাজার" at bottom right</label>
+</div>
+
+<div class="pane" id="pChar" hidden>
+<div class="sec">Illustrated characters</div>
+<label class="chk"><input type="checkbox" id="chars" checked> Show characters</label>
+<label for="cast">Who appears</label><select id="cast"><option value="couple">Couple (panjabi + saree)</option><option value="couple2">Modern couple (suit + gown)</option><option value="couple3">Panjabi + kurti couple</option><option value="saree">One woman (saree)</option><option value="kurti">One woman (kurti &amp; scarf)</option><option value="gown">One woman (gown)</option><option value="panjabi">One man (panjabi)</option><option value="suit">One man (suit)</option><option value="women2">Two women (friends)</option><option value="men2">Two men (friends)</option><option value="trio">Three people</option></select>
+<div class="row"><div><label for="pose">Pose (when more than one)</label><select id="pose"><option value="close">Close together</option><option value="hug">Hug from behind (couple)</option><option value="apart">Far apart</option></select></div>
+<div><label for="side">Position</label><select id="side"><option value="right">Right</option><option value="left">Left</option><option value="center">Centre</option></select></div>
+<div><label for="saree">Woman's outfit colour</label><select id="saree"><option value="#8e1b2b">Maroon</option><option value="#2f6b3a">Green</option><option value="#d9772b">Orange</option><option value="#31408f">Blue</option><option value="#c9a227">Mustard</option><option value="#25232c">Black</option><option value="#b03a78">Pink</option></select></div>
+<div><label for="outfit">Man's outfit colour</label><select id="outfit"><option value="#e8dfcb">Cream</option><option value="#8a8f99">Grey</option><option value="#27324d">Navy</option><option value="#f1f1ee">White</option><option value="#3d5a45">Green</option><option value="#6b2e2e">Maroon</option></select></div>
+<div><label for="skin">Skin tone</label><select id="skin"><option value="#f0c7a0">Fair</option><option value="#d9a77c">Light brown</option><option value="#a8714f" selected>Brown</option><option value="#6e4430">Dark brown</option></select></div></div>
+<div class="sec">Your own character image</div>
+<label for="charfile">Upload a character image (a transparent PNG works best)</label>
+<input type="file" id="charfile" accept="image/*">
+<div id="cpan" hidden><div class="note fm"></div><label for="cs">Size</label><input type="range" id="cs" min="30" max="130" value="80"><label for="cx">Left / right</label><input type="range" id="cx" min="0" max="100" value="70"><div class="btns"><button id="cclr" type="button" class="g">Remove character image</button></div></div>
+<div class="note">Fictional adult, faceless characters only. Use only images you made or have permission to use. Nothing is uploaded anywhere; images stay in your browser.</div>
+</div>
+
+<div class="pane" id="pFace" hidden>
+<div class="sec">Face blur</div>
+<div class="note fm">Upload a photo and the face and the area around it will be blurred while the body stays sharp.</div>
+<label class="chk"><input type="checkbox" id="fon" checked> Blur faces and surrounding area</label>
+<label for="fstr">Blur strength: <span id="fv">28</span></label><input type="range" id="fstr" min="10" max="70" value="28">
+<label for="mt">Where to mark / erase</label><select id="mt"><option value="bg">Background photo</option><option value="ch">Character image</option><option value="col">Collage photo</option></select>
+<label for="fsz">New marker size (% of image width)</label><input type="range" id="fsz" min="5" max="40" value="12">
+<div class="btns"><button id="mark" type="button" class="g">Mark a face (tap the photo)</button><button id="funo" type="button" class="g">Undo last</button><button id="fclr" type="button" class="g">Clear all</button><button id="fauto" type="button" class="g">Auto-detect</button></div>
+<div class="note">Auto-detect only works in browsers that support it (e.g. Chrome on Android or desktop). If it doesn't work, tap "Mark a face" and tap on each face. Check the preview before sharing to be sure every face is covered.</div>
+</div>
+
+</div>
+</div>
+</div>
+<script>
+let W=1200,H=750;const c=document.getElementById("cv"),g=c.getContext("2d"),$=id=>document.getElementById(id);
+const setSize=(w,h)=>{W=w;H=h;c.width=w;c.height=h};
+const PAL={night:["#0b1230","#1d2a5b","#e9b86a"],dusk:["#2a1233","#c4552d","#ffd08a"],crimson:["#1a0508","#7a1420","#ffb199"],forest:["#06150f","#1c4d3a","#d6e9a1"],plum:["#140a1f","#4b2468","#f2c6ff"],rose:["#2a0a1c","#a8325f","#ffc2d9"],ocean:["#06202e","#1f7ea6","#cdeefc"],gold:["#2b1c05","#9a6b14","#ffe29a"],mono:["#101114","#3a3d46","#d8dae2"]};
+let bgImg=null;const FW={"Galada":400,"Tiro Bangla":400},fam=()=>$("font").value,fw=()=>FW[fam()]||700;
+let SEED=0;const rnd=i=>{const s=Math.sin((i+SEED)*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const rgba=(h,a)=>{const[r,gg,b]=rgb(h);return`rgba(${r},${gg},${b},${a})`};
+const shade=(h,a)=>{const[r,gg,b]=rgb(h),k=v=>Math.max(0,Math.min(255,v+a));return`rgb(${k(r)},${k(gg)},${k(b)})`};
+const lin=(x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+
+function curtains(p){for(const s of[0,1])for(let i=0;i<6;i++){g.fillStyle=rgba(p[1],.5+.12*(i%2));g.fillRect(s?W-(i+1)*34:i*34,0,34,H)}}
+function sceneWindow(p){
+  g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(255,255,255,.05)";g.fillRect(330,60,540,440);
+  for(let i=0;i<45;i++){g.fillStyle=rgba(p[2],.08+.22*rnd(i+9));g.beginPath();g.arc(350+rnd(i)*500,80+rnd(i+50)*400,6+rnd(i+99)*18,0,7);g.fill()}
+  g.strokeStyle="rgba(255,255,255,.2)";g.lineWidth=2;
+  for(let i=0;i<70;i++){const a=340+rnd(i+200)*520,b=70+rnd(i+300)*420;g.beginPath();g.moveTo(a,b);g.lineTo(a-6,b+34);g.stroke()}
+  g.fillStyle="rgba(0,0,0,.6)";g.fillRect(594,60,12,440);g.fillRect(330,270,540,12);g.fillRect(320,50,560,14);g.fillRect(320,496,560,14);
+  curtains(p)}
+function sceneBalcony(p){
+  g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);
+  const r=g.createRadialGradient(W*.3,H*.62,10,W*.3,H*.62,520);r.addColorStop(0,rgba(p[2],.55));r.addColorStop(1,rgba(p[2],0));g.fillStyle=r;g.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){const w=44+rnd(i)*56,h=120+rnd(i+30)*270,x=i*46-10;g.fillStyle=shade(p[0],-6);g.fillRect(x,H-120-h,w,h);
+    for(let j=0;j<14;j++)if(rnd(i*20+j)>.55){g.fillStyle=rgba(p[2],.7);g.fillRect(x+8+(j%3)*14,H-110-h+Math.floor(j/3)*30+10,7,10)}}
+  g.fillStyle="rgba(0,0,0,.65)";g.fillRect(0,H-120,W,12);for(let i=0;i<W;i+=52)g.fillRect(i,H-120,7,120)}
+function sceneStage(p){
+  g.fillStyle=lin(0,0,0,H,p[0],shade(p[1],-30));g.fillRect(0,0,W,H);
+  const sp=lin(0,0,0,H,rgba(p[2],.5),rgba(p[2],.03));g.fillStyle=sp;g.beginPath();g.moveTo(W/2-40,0);g.lineTo(W/2+40,0);g.lineTo(W/2+360,H);g.lineTo(W/2-360,H);g.fill();
+  for(const[x,col]of[[130,"#b3202a"],[1070,"#1b6b3a"]]){g.fillStyle="rgba(20,20,20,.9)";g.fillRect(x,120,6,520);g.fillStyle=col;g.fillRect(x+6,130,110,70)}
+  g.fillStyle="rgba(0,0,0,.45)";g.fillRect(0,H-150,W,150)}
+function sceneDoor(p){
+  g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(0,0,0,.4)";g.fillRect(0,H-170,W,170);
+  g.fillStyle=lin(0,100,0,H,rgba(p[2],.75),rgba(p[2],.15));g.beginPath();g.moveTo(480,100);g.lineTo(720,100);g.lineTo(980,H);g.lineTo(300,H);g.fill();
+  g.fillStyle="rgba(10,8,12,.9)";g.fillRect(470,90,12,560);g.fillRect(718,90,12,560);g.fillRect(470,84,260,12);
+  g.fillStyle="rgba(30,20,20,.95)";g.beginPath();g.moveTo(482,96);g.lineTo(560,120);g.lineTo(560,640);g.lineTo(482,650);g.fill()}
+
+
+function bgAurora(p){g.fillStyle=lin(0,0,W,H,p[0],shade(p[1],-20));g.fillRect(0,0,W,H);for(let i=0;i<5;i++){const y=100+i*120+rnd(i)*60,q=g.createLinearGradient(0,y-120,0,y+120);q.addColorStop(0,rgba(p[1],0));q.addColorStop(.5,rgba(i%2?p[2]:p[1],.35));q.addColorStop(1,rgba(p[1],0));g.fillStyle=q;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y+Math.sin(x/140+i+rnd(i+7)*6)*70);g.lineTo(W,y+240);g.lineTo(0,y+240);g.fill()}}
+function bgBokeh(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<70;i++){g.fillStyle=rgba(i%3?p[2]:"#ffffff",.07+rnd(i+90)*.2);g.beginPath();g.arc(rnd(i+200)*W,rnd(i+300)*H,20+rnd(i)*70,0,7);g.fill()}}
+function bgRays(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);g.save();g.translate(W*.5,-60);for(let i=-9;i<=9;i++){g.fillStyle=rgba(p[2],.05+.05*((i+9)%2));g.beginPath();g.moveTo(0,0);g.lineTo(Math.tan((i-.5)*.11)*900,900);g.lineTo(Math.tan((i+.5)*.11)*900,900);g.fill()}g.restore()}
+function bgStripes(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(-.35);for(let i=-18;i<=18;i++){g.fillStyle=rgba(p[2],.04+.05*((i+18)%3));g.fillRect(i*90,-1200,46,2400)}g.restore()}
+function bgTri(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<46;i++){const x=rnd(i)*W,y=rnd(i+60)*H,s=60+rnd(i+120)*190;g.fillStyle=rgba(i%4?p[1]:p[2],.06+rnd(i+180)*.14);g.beginPath();g.moveTo(x,y);g.lineTo(x+s,y+s*.3);g.lineTo(x+s*.4,y+s);g.fill()}}
+function bgWaves(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<7;i++){g.fillStyle=rgba(i%2?p[2]:p[1],.12+i*.03);g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=20)g.lineTo(x,330+i*55+Math.sin(x/(110+i*20)+i*1.7+rnd(i))*(34+i*5));g.lineTo(W,H);g.fill()}}
+function bgNeon(p){g.fillStyle=lin(0,0,0,H,p[0],shade(p[0],12));g.fillRect(0,0,W,H);g.strokeStyle=rgba(p[2],.28);g.lineWidth=2;for(let i=-10;i<=10;i++){g.beginPath();g.moveTo(W/2,380);g.lineTo(W/2+i*160,H);g.stroke()}for(let j=0;j<9;j++){const y=380+Math.pow(j/8,2)*370;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}const q=g.createRadialGradient(W/2,380,5,W/2,380,260);q.addColorStop(0,rgba(p[2],.9));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(0,100,W,560)}
+function bgMandala(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);g.save();g.translate(W*.5,H*.45);g.strokeStyle=rgba(p[2],.22);g.lineWidth=2;for(let r=60;r<640;r+=45){const n=8+Math.floor(r/45);for(let i=0;i<n;i++){g.save();g.rotate(i/n*6.2832+r*.01);g.beginPath();g.ellipse(r,0,r*.16,r*.07,0,0,7);g.stroke();g.restore()}}g.restore()}
+function bgStars(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<190;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd(i+3)*.75})`;g.beginPath();g.arc(rnd(i)*W,rnd(i+300)*H*.85,.6+rnd(i+600)*1.8,0,7);g.fill()}const m=g.createRadialGradient(W*.8,H*.2,5,W*.8,H*.2,120);m.addColorStop(0,rgba(p[2],.9));m.addColorStop(.3,rgba(p[2],.25));m.addColorStop(1,rgba(p[2],0));g.fillStyle=m;g.fillRect(W*.8-120,H*.2-120,240,240)}
+function bgBrush(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);g.lineCap="round";for(let i=0;i<14;i++){g.strokeStyle=rgba(i%3?p[2]:p[1],.1+rnd(i)*.16);g.lineWidth=30+rnd(i+5)*90;const y=rnd(i+10)*H;g.beginPath();g.moveTo(-50,y);g.bezierCurveTo(W*.3,y+(rnd(i+20)-.5)*300,W*.6,y+(rnd(i+30)-.5)*300,W+50,y+(rnd(i+40)-.5)*200);g.stroke()}}
+function bgGrain(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<3500;i++){g.fillStyle=`rgba(255,255,255,${rnd(i)*.08})`;g.fillRect(rnd(i+1)*W,rnd(i+2)*H,2,2)}const v=g.createRadialGradient(W/2,H/2,150,W/2,H/2,780);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.6)");g.fillStyle=v;g.fillRect(0,0,W,H)}
+function bgCity(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let l=0;l<3;l++)for(let i=0;i<24;i++){const w=40+rnd(i+l*50)*70,h=120+rnd(i+l*90)*(260-l*40),x=i*52-20+l*14;g.fillStyle=shade(p[0],-8-l*8);g.fillRect(x,H-h,w,h);if(l===0)for(let j=0;j<10;j++)if(rnd(i*13+j)>.6){g.fillStyle=rgba(p[2],.7);g.fillRect(x+10+(j%3)*14,H-h+14+Math.floor(j/3)*28,7,10)}}}
+function bgSea(p){g.fillStyle=lin(0,0,0,H*.6,p[0],p[1]);g.fillRect(0,0,W,H*.6);g.fillStyle=rgba(p[2],.9);g.beginPath();g.arc(W*.5,H*.58,90,Math.PI,0);g.fill();g.fillStyle=lin(0,H*.58,0,H,shade(p[1],-30),shade(p[0],-10));g.fillRect(0,H*.58,W,H*.42);for(let i=0;i<40;i++){g.fillStyle=rgba(p[2],.15+rnd(i)*.3);const w=20+rnd(i+9)*110;g.fillRect(W*.5-w/2+(rnd(i+3)-.5)*60,H*.6+i*8,w,3)}}
+function bgRain(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<30;i++){g.fillStyle=rgba(p[2],.08+rnd(i)*.2);g.beginPath();g.arc(rnd(i+5)*W,rnd(i+40)*H,20+rnd(i+80)*50,0,7);g.fill()}for(let i=0;i<110;i++){const x=rnd(i+400)*W,y=rnd(i+500)*H,l=30+rnd(i+600)*90;g.fillStyle="rgba(255,255,255,.16)";g.fillRect(x,y,3,l);g.beginPath();g.arc(x+1.5,y+l,4,0,7);g.fill()}}
+function bgTheatre(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<30;i++){const x=i*40;g.fillStyle=lin(x,0,x+40,0,shade(p[1],-30),shade(p[1],20));g.fillRect(x,0,40,H)}const q=g.createRadialGradient(W/2,H*.5,20,W/2,H*.5,520);q.addColorStop(0,rgba(p[2],.4));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(0,0,W,H);g.fillStyle="rgba(0,0,0,.5)";g.fillRect(0,H-90,W,90)}
+function bgMesh(p){g.fillStyle=p[0];g.fillRect(0,0,W,H);for(let i=0;i<7;i++){const x=rnd(i+3)*W,y=rnd(i+30)*H,r=260+rnd(i+60)*320,q=g.createRadialGradient(x,y,10,x,y,r),col=i%2?p[1]:p[2];q.addColorStop(0,rgba(col,.6));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(0,0,W,H)}}
+function bgMountain(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);const q=g.createRadialGradient(W*.7,H*.4,5,W*.7,H*.4,320);q.addColorStop(0,rgba(p[2],.85));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(0,0,W,H);for(let l=0;l<4;l++){g.fillStyle=shade(p[1],-10-l*28);g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=60)g.lineTo(x,380+l*90-rnd(x/60+l*40)*170);g.lineTo(W,H);g.fill()}}
+function bgRiver(p){g.fillStyle=lin(0,0,0,H*.6,p[0],p[1]);g.fillRect(0,0,W,H*.6);g.fillStyle=rgba(p[2],.9);g.beginPath();g.arc(W*.35,H*.6,70,Math.PI,0);g.fill();g.fillStyle=lin(0,H*.6,0,H,shade(p[1],-25),p[0]);g.fillRect(0,H*.6,W,H*.4);for(let i=0;i<50;i++){g.fillStyle=rgba(p[2],.1+rnd(i)*.25);const w=20+rnd(i+9)*90;g.fillRect(W*.35-w/2+(rnd(i+3)-.5)*80,H*.62+i*6,w,2)}g.fillStyle="rgba(0,0,0,.8)";g.beginPath();g.moveTo(770,450);g.quadraticCurveTo(890,520,1030,445);g.quadraticCurveTo(890,470,770,450);g.fill();g.beginPath();g.ellipse(900,447,58,26,0,Math.PI,0);g.fill()}
+function bgKash(p){g.fillStyle=lin(0,0,0,H,p[1],p[2]);g.fillRect(0,0,W,H);for(let i=0;i<5;i++){g.fillStyle="rgba(255,255,255,.14)";g.beginPath();g.ellipse(rnd(i)*W,80+rnd(i+9)*200,160+rnd(i+3)*120,30+rnd(i+5)*20,0,0,7);g.fill()}g.fillStyle=p[0];g.fillRect(0,H*.78,W,H*.22);g.lineCap="round";for(let i=0;i<260;i++){const x=rnd(i)*W,y=H*.66+rnd(i+300)*H*.38,h=70+rnd(i+600)*110;g.strokeStyle=`rgba(255,255,255,${.25+rnd(i+90)*.5})`;g.lineWidth=2+rnd(i+5)*3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(rnd(i+7)-.5)*40,y-h*.6,x+(rnd(i+8)-.5)*60,y-h);g.stroke()}}
+function bgLantern(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<16;i++){const x=rnd(i)*W,y=60+rnd(i+40)*430,r=18+rnd(i+80)*26,q=g.createRadialGradient(x,y,2,x,y,r*4);q.addColorStop(0,rgba(p[2],.95));q.addColorStop(.25,rgba(p[2],.35));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(x-r*4,y-r*4,r*8,r*8);g.strokeStyle=rgba(p[2],.35);g.lineWidth=1.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,y-r);g.stroke();g.fillStyle=rgba(p[2],.9);g.beginPath();g.ellipse(x,y,r*.75,r,0,0,7);g.fill()}}
+function bgFirefly(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<14;i++){const x=i*90-20+rnd(i)*40,h=300+rnd(i+9)*300;g.fillStyle=shade(p[0],-14);g.fillRect(x,H-h,14+rnd(i+3)*12,h);g.beginPath();g.arc(x+10,H-h,60+rnd(i+5)*60,0,7);g.fill()}for(let i=0;i<90;i++){const x=rnd(i+400)*W,y=100+rnd(i+500)*600,q=g.createRadialGradient(x,y,0,x,y,14);q.addColorStop(0,rgba(p[2],1));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(x-14,y-14,28,28)}}
+function bgPetals(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<60;i++){g.save();g.translate(rnd(i)*W,rnd(i+60)*H);g.rotate(rnd(i+120)*6.3);g.fillStyle=rgba(i%3?p[2]:"#ffffff",.1+rnd(i+180)*.25);g.beginPath();g.ellipse(0,0,10+rnd(i+9)*26,5+rnd(i+11)*12,0,0,7);g.fill();g.restore()}}
+function bgMoon(p){g.fillStyle=lin(0,0,0,H,p[0],p[1]);g.fillRect(0,0,W,H);const x=W*.72,y=H*.3,q=g.createRadialGradient(x,y,40,x,y,380);q.addColorStop(0,rgba(p[2],.5));q.addColorStop(1,rgba(p[2],0));g.fillStyle=q;g.fillRect(0,0,W,H);g.fillStyle=rgba(p[2],.95);g.beginPath();g.arc(x,y,70,0,7);g.fill();for(let i=0;i<7;i++){g.fillStyle=`rgba(255,255,255,${.04+rnd(i)*.06})`;g.beginPath();g.ellipse(rnd(i+3)*W,100+rnd(i+9)*300,200+rnd(i+5)*150,26,0,0,7);g.fill()}g.fillStyle=shade(p[0],-12);g.beginPath();g.moveTo(0,H);for(let k=0;k<=W;k+=40)g.lineTo(k,560+Math.sin(k/160)*50+rnd(k/40)*20);g.lineTo(W,H);g.fill()}
+function bgSunset(p){const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,p[0]);q.addColorStop(.5,p[1]);q.addColorStop(.8,p[2]);q.addColorStop(1,shade(p[1],-30));g.fillStyle=q;g.fillRect(0,0,W,H);g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(W/2,H*.68,110,0,7);g.fill();for(let i=0;i<5;i++){g.fillStyle=rgba(p[0],.3);g.beginPath();g.ellipse(rnd(i+2)*W,120+i*70,260,14,0,0,7);g.fill()}g.fillStyle=shade(p[0],-8);g.fillRect(0,H*.82,W,H*.18)}
+function bgHearts(p){g.fillStyle=lin(0,0,W,H,p[0],p[1]);g.fillRect(0,0,W,H);for(let i=0;i<45;i++){g.save();g.translate(rnd(i)*W,rnd(i+60)*H);g.scale(14+rnd(i+9)*40,14+rnd(i+9)*40);g.rotate((rnd(i+3)-.5)*.8);g.fillStyle=rgba(i%3?p[2]:"#ffffff",.06+rnd(i+180)*.2);g.beginPath();g.moveTo(0,.6);g.bezierCurveTo(-1.2,-.6,-.6,-1.4,0,-.7);g.bezierCurveTo(.6,-1.4,1.2,-.6,0,.6);g.fill();g.restore()}}
+function bgVintage(p){g.fillStyle=lin(0,0,W,H,p[1],p[0]);g.fillRect(0,0,W,H);for(let i=0;i<2500;i++){g.fillStyle=`rgba(255,255,255,${rnd(i)*.07})`;g.fillRect(rnd(i+1)*W,rnd(i+2)*H,2,2)}g.strokeStyle=rgba(p[2],.55);g.lineWidth=3;g.strokeRect(30,30,W-60,H-60);g.lineWidth=1;g.strokeRect(44,44,W-88,H-88)}
+function polish(){
+  if(!$("fin").checked)return;
+  const v=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.68);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=v;g.fillRect(0,0,W,H);
+  for(let i=0;i<1400;i++){g.fillStyle=`rgba(255,255,255,${rnd(i+700)*.05})`;g.fillRect(rnd(i+800)*W,rnd(i+900)*H,2,2)}}
+const BGS={mesh:bgMesh,window:sceneWindow,balcony:sceneBalcony,stage:sceneStage,door:sceneDoor,aurora:bgAurora,bokeh:bgBokeh,rays:bgRays,stripes:bgStripes,tri:bgTri,waves:bgWaves,neon:bgNeon,mandala:bgMandala,stars:bgStars,brush:bgBrush,grain:bgGrain,city:bgCity,sea:bgSea,rain:bgRain,theatre:bgTheatre,mountain:bgMountain,river:bgRiver,kash:bgKash,lantern:bgLantern,firefly:bgFirefly,petals:bgPetals,moon:bgMoon,sunset:bgSunset,hearts:bgHearts,vintage:bgVintage};
+
+let SK="#a8714f",cimg=null;const HR="#14121a",hexs=(h,a)=>{const[r,gg,b]=rgb(h),k=v=>Math.max(0,Math.min(255,v+a)).toString(16).padStart(2,"0");return"#"+k(r)+k(gg)+k(b)};
+function head(t){g.fillStyle=HR;
+  if(t==="L"){g.beginPath();g.moveTo(-6.6,-95);g.quadraticCurveTo(-11,-75,-7,-60);g.lineTo(7,-60);g.quadraticCurveTo(11,-75,6.6,-95);g.fill()}
+  if(t==="B"){g.beginPath();g.arc(-4,-99,3.8,0,7);g.fill()}
+  g.fillStyle=SK;g.fillRect(-2.6,-85,5.2,9);g.beginPath();g.ellipse(0,-91,5.6,6.9,0,0,7);g.fill();
+  g.fillStyle=HR;g.beginPath();g.arc(0,-92,6.3,Math.PI*1.03,Math.PI*1.97);g.lineTo(5.6,-90);g.lineTo(-5.6,-90);g.fill();
+  if(t==="D"){g.beginPath();g.moveTo(-5.6,-90);g.quadraticCurveTo(0,-81,5.6,-90);g.quadraticCurveTo(0,-87,-5.6,-90);g.fill()}}
+function limb(c,w,a,b,d){g.lineCap="round";g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(b[0],b[1],d[0],d[1]);g.stroke();g.fillStyle=SK;g.beginPath();g.arc(d[0],d[1],2.2,0,7);g.fill()}
+function shoes(c){g.fillStyle=c;g.fillRect(-10,-3,9.5,3);g.fillRect(.5,-3,9.5,3)}
+function saree(c){
+  limb(SK,3,[-11,-77],[-18,-64],[-14,-50]);limb(SK,3,[11,-77],[18,-64],[14,-50]);
+  g.fillStyle=lin(-19,-55,19,0,shade(c,28),shade(c,-35));g.beginPath();g.moveTo(-11,-56);g.lineTo(11,-56);g.quadraticCurveTo(20,-28,19,0);g.lineTo(-19,0);g.quadraticCurveTo(-20,-28,-11,-56);g.fill();
+  g.strokeStyle="rgba(0,0,0,.2)";g.lineWidth=.7;for(let i=0;i<6;i++){g.beginPath();g.moveTo(-6+i*2.4,-52);g.lineTo(-13+i*5.2,-1);g.stroke()}
+  g.fillStyle="#d8b04a";g.fillRect(-19.2,-4,38.4,2.4);
+  g.fillStyle=shade(c,-55);g.beginPath();g.moveTo(-11,-79);g.lineTo(11,-79);g.lineTo(10,-57);g.lineTo(-10,-57);g.fill();
+  g.fillStyle=lin(-11,-80,14,-20,shade(c,45),shade(c,5));g.beginPath();g.moveTo(-11,-80);g.lineTo(-3,-80);g.lineTo(14,-34);g.quadraticCurveTo(16,-22,10,-16);g.lineTo(2,-18);g.lineTo(-11,-60);g.closePath();g.fill();
+  g.strokeStyle="#d8b04a";g.lineWidth=1.3;g.beginPath();g.moveTo(-3,-80);g.lineTo(14,-34);g.quadraticCurveTo(16,-22,10,-16);g.stroke();head("B")}
+function panjabi(c){
+  g.fillStyle="#ece7d9";g.fillRect(-8.5,-36,7.6,34);g.fillRect(.9,-36,7.6,34);shoes("#3a2a20");
+  limb(c,5,[-16,-78],[-21,-62],[-18,-46]);limb(c,5,[16,-78],[21,-62],[18,-46]);
+  g.fillStyle=lin(-17,0,17,0,shade(c,22),shade(c,-32));g.beginPath();g.moveTo(-17,-80);g.lineTo(17,-80);g.lineTo(16,-27);g.lineTo(-16,-27);g.fill();
+  g.fillStyle="rgba(0,0,0,.2)";g.fillRect(-1,-80,2,38);g.fillStyle="#caa24a";for(let i=0;i<4;i++){g.beginPath();g.arc(0,-74+i*7,.9,0,7);g.fill()}
+  g.fillStyle=shade(c,-45);g.fillRect(-4,-81,8,3);head("D")}
+function kurti(c){
+  g.fillStyle="#2a2433";g.fillRect(-8,-30,7,28);g.fillRect(1,-30,7,28);shoes("#5a3b2a");
+  limb(c,4.2,[-13,-77],[-19,-64],[-15,-48]);limb(c,4.2,[13,-77],[19,-64],[15,-48]);
+  g.fillStyle=lin(-15,0,15,0,shade(c,25),shade(c,-30));g.beginPath();g.moveTo(-13,-79);g.lineTo(13,-79);g.lineTo(16,-28);g.lineTo(-16,-28);g.fill();
+  g.fillStyle=shade(c,-50);g.beginPath();g.moveTo(-4,-79);g.lineTo(4,-79);g.lineTo(0,-68);g.fill();g.fillStyle="#d8b04a";g.fillRect(-16,-31,32,2.2);
+  g.globalAlpha=.92;g.fillStyle=shade(c,70);g.beginPath();g.moveTo(-14,-79);g.quadraticCurveTo(0,-70,14,-79);g.lineTo(19,-38);g.lineTo(13,-38);g.quadraticCurveTo(0,-62,-13,-38);g.lineTo(-19,-38);g.fill();g.globalAlpha=1;head("L")}
+function suit(c){
+  g.fillStyle="#1c1f2b";g.fillRect(-8.5,-42,8,40);g.fillRect(.5,-42,8,40);shoes("#0d0d10");
+  limb(c,5.4,[-16,-78],[-21,-62],[-18,-44]);limb(c,5.4,[16,-78],[21,-62],[18,-44]);
+  g.fillStyle=lin(-17,0,17,0,shade(c,18),shade(c,-30));g.beginPath();g.moveTo(-17,-80);g.lineTo(17,-80);g.lineTo(16,-36);g.lineTo(-16,-36);g.fill();
+  g.fillStyle="#f4f4f0";g.beginPath();g.moveTo(-5,-80);g.lineTo(5,-80);g.lineTo(0,-56);g.fill();
+  g.fillStyle="#b3202a";g.beginPath();g.moveTo(-1.5,-79);g.lineTo(1.5,-79);g.lineTo(1.1,-62);g.lineTo(0,-57);g.lineTo(-1.1,-62);g.fill();
+  g.strokeStyle="rgba(0,0,0,.3)";g.lineWidth=.8;g.beginPath();g.moveTo(-5,-80);g.lineTo(0,-50);g.lineTo(5,-80);g.stroke();head("S")}
+function gown(c){
+  limb(SK,3,[-10,-77],[-17,-64],[-13,-50]);limb(SK,3,[10,-77],[17,-64],[13,-50]);
+  g.fillStyle=lin(-24,-58,24,0,shade(c,30),shade(c,-40));g.beginPath();g.moveTo(-8,-58);g.lineTo(8,-58);g.quadraticCurveTo(14,-30,25,-1);g.lineTo(-25,-1);g.quadraticCurveTo(-14,-30,-8,-58);g.fill();
+  g.fillStyle=shade(c,-20);g.beginPath();g.moveTo(-10,-79);g.lineTo(10,-79);g.lineTo(8,-58);g.lineTo(-8,-58);g.fill();
+  g.fillStyle="#d8b04a";g.fillRect(-8.2,-60,16.4,2.2);g.fillStyle=shade(c,-20);g.fillRect(-14,-78,5,6);g.fillRect(9,-78,5,6);head("L")}
+const FIGS={saree:[saree,.93],panjabi:[panjabi,1],kurti:[kurti,.91],suit:[suit,1.03],gown:[gown,.95]},
+CAST={couple:[["panjabi","m"],["saree","w"]],couple2:[["suit","m"],["gown","w"]],couple3:[["panjabi","m"],["kurti","w"]],saree:[["saree","w"]],kurti:[["kurti","w"]],gown:[["gown","w"]],panjabi:[["panjabi","m"]],suit:[["suit","m"]],women2:[["saree","w"],["kurti","w"]],men2:[["panjabi","m"],["suit","m"]],trio:[["suit","m"],["saree","w"],["kurti","w"]]};
+function place(fn,cx,base,h,col,tilt,arm){
+  g.save();g.translate(cx,base);g.scale(h/100,h/100);g.rotate(tilt);fn(col);
+  if(arm){g.strokeStyle=arm;g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(-23,-52);g.quadraticCurveTo(0,-44,23,-52);g.stroke()}
+  g.restore()}
+function chars(){
+  if(cimg){charsD();return}
+  const rW=W,rH=H,k=(rW/1200)*(rH>rW?1.22:rH===rW?1.1:1);g.save();g.translate(rW/2,rH);g.scale(k,k);g.translate(-600,-750);W=1200;H=750;
+  try{charsD()}finally{W=rW;H=rH;g.restore()}}
+function charsD(){
+  if(cimg){const h=H*$("cs").value/100,w=h*cimg.width/cimg.height;g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=24;g.drawImage(cimg,(W-w)*$("cx").value/100,H-h,w,h);g.restore();faceFx(cimg,chGeo(),CHL);return}
+  SK=$("skin").value;
+  const L=CAST[$("cast").value],n=L.length,side=$("side").value,cx=side==="left"?330:side==="center"?600:880,base=H-22,hh=n===1?620:560,pose=$("pose").value,
+  cols=L.map((e,i)=>{const b=e[1]==="m"?$("outfit").value:$("saree").value;return i&&L.slice(0,i).some(q=>q[1]===e[1])?hexs(b,-45):b}),
+  hug=pose==="hug"&&n===2,D=n===1?0:hug?14:pose==="apart"?(n===2?380:300):(n===2?104:110);
+  g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=24;
+  L.forEach((e,i)=>{const f=FIGS[e[0]],x=cx+(i-(n-1)/2)*D;
+    place(f[0],x+(hug?(i?8:-6):0),base,hh*f[1]*(hug&&!i?1.02:1),cols[i],hug?0:(n===2?(i?-.05:.05):0),hug&&i?cols[0]:null)});
+  g.restore()}
+
+function wrap(t,max){const out=[];t.split("\n").forEach(line=>{let cur="";line.split(" ").forEach(w=>{const test=cur?cur+" "+w:w;if(g.measureText(test).width>max&&cur){out.push(cur);cur=w}else cur=test});out.push(cur)});return out}
+function titleDraw(){
+  const pos=$("tpos").value,bottom=pos!=="top",t=$("title").value.trim()||"Story title";
+  g.fillStyle=bottom?lin(0,H*.45,0,H,"rgba(0,0,0,0)","rgba(0,0,0,.8)"):lin(0,0,0,H*.5,"rgba(0,0,0,.75)","rgba(0,0,0,0)");
+  g.fillRect(0,bottom?H*.45:0,W,H*.55);
+  let size=Math.round(+$("size").value*(H>=W?1.3:1)),lim=pos==="bl"&&$("chars").checked&&$("side").value!=="left"?Math.round(W*.53):W-120,lines;
+  for(;;){g.font=`${fw()} ${size}px "${fam()}",sans-serif`;lines=wrap(t,lim);if(lines.length*size*1.3<=H*.44||size<=30)break;size-=2}
+  g.textBaseline="top";g.fillStyle=$("tcol").value;g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=14;
+  const lh=size*1.3,total=lines.length*lh,y0=bottom?H-52-total:52;
+  lines.forEach((l,i)=>{const w=g.measureText(l).width,x=pos==="bl"?60:(W-w)/2;g.fillText(l,x,y0+i*lh)});
+  g.shadowBlur=0;
+  if($("site").checked){g.font=`${fw()} 22px "${fam()}",sans-serif`;g.fillStyle="rgba(255,255,255,.8)";const s="গল্পের বাজার";g.fillText(s,W-g.measureText(s).width-40,H-46)}}
+function drawScene(name,p){const rW=W,rH=H,k=Math.max(rW/1200,rH/750);g.save();g.translate((rW-1200*k)/2,(rH-750*k)/2);g.scale(k,k);W=1200;H=750;try{BGS[name](p)}finally{W=rW;H=rH;g.restore()}}
+function draw(){
+  const p=PAL[$("mood").value];$("sv").textContent=$("size").value;$("zv").textContent=$("zoom").value;$("sxv").textContent=$("sx").value;$("bv").textContent=$("blur").value;$("dkv").textContent=$("dark").value;$("fv").textContent=$("fstr").value;
+  if(CI.length>1)colTo(g,W,H);
+  else if(bgImg){g.fillStyle=p[0];g.fillRect(0,0,W,H);imgTo(g,+$("blur").value);faceFx(bgImg,geo(),BGL);const dk=+$("dark").value/100;if(dk){g.fillStyle=`rgba(0,0,0,${dk})`;g.fillRect(0,0,W,H)}}
+  else drawScene($("scene").value,p);
+  polish();
+  if($("chars").checked)chars();
+  if($("showt").checked)titleDraw()}
+
+const PRE=[["Blue mesh","mesh","night",3],["Twilight mesh","mesh","dusk",11],["Aurora night","aurora","night",0],["Red theatre","theatre","crimson",0],["Neon purple","neon","plum",0],["Starry sky","stars","night",5],["Rainy night","rain","night",2],["Sea at dusk","sea","dusk",0],["City lights","city","crimson",4],["Green rays","rays","forest",0],["Mountain dawn","mountain","dusk",0],["River afternoon","river","dusk",0],["Kash flowers","kash","ocean",0],["Lamp light","lantern","crimson",0],["Firefly night","firefly","forest",0],["Flower petals","petals","rose",0],["Moonlit night","moon","night",0],["Sunset","sunset","dusk",0],["Heart bokeh","hearts","rose",0],["Old paper","vintage","gold",0],["Golden bokeh","bokeh","gold",6],["Pink mesh","mesh","rose",8],["Blue sea","sea","ocean",0],["Purple moon","moon","plum",0],["Golden mandala","mandala","gold",0],["Grey rain","rain","mono",3],["Blue mountains","mountain","night",2],["Red sunset","sunset","crimson",0]];
+function buildGallery(){
+  const gal=$("gal"),keep=SEED,oW=W,oH=H;setSize(1200,750);gal.innerHTML="";
+  PRE.forEach(pr=>{
+    const b=document.createElement("button"),t=document.createElement("canvas"),sp=document.createElement("span");
+    b.type="button";b.className="th";b.title=pr[0];t.width=240;t.height=150;
+    SEED=pr[3];BGS[pr[1]](PAL[pr[2]]);polish();t.getContext("2d").drawImage(c,0,0,240,150);
+    sp.textContent=pr[0];b.appendChild(t);b.appendChild(sp);
+    b.onclick=()=>{bgImg=null;CI=[];$("colpan").hidden=true;$("bgfile").value="";$("crop").hidden=true;c.style.touchAction="";$("scene").value=pr[1];$("mood").value=pr[2];SEED=pr[3];
+      document.querySelectorAll("#gal .th").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw()};
+    gal.appendChild(b)});
+  SEED=keep;setSize(oW,oH)}
+const toBlob=(type,q)=>new Promise(r=>c.toBlob(r,type,q));
+async function save(type){
+  await loadFont($("title").value);redraw();let b;
+  if(type==="png")b=await toBlob("image/png");
+  else for(const q of[.92,.84,.76,.68,.6,.5]){b=await toBlob("image/jpeg",q);if(b.size<=(W*H>1e6?450000:200000))break}
+  $("res").hidden=false;const u=URL.createObjectURL(b),fn="cover."+(type==="png"?"png":"jpg");$("out").src=u;$("dl").href=u;$("dl").download=fn;try{const a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove()}catch(e){}$("res").scrollIntoView({block:"nearest"});
+  $("info").textContent="Size: "+W+"×"+H+" | File: "+Math.round(b.size/1024)+" KB";
+  try{const d=window.claude&&await window.claude.use("downloads");
+    if(d)await d.save({filename:"cover."+(type==="png"?"png":"jpg"),data:b})}catch(e){}}
+$("dj").onclick=()=>save("jpg");$("dp").onclick=()=>save("png");
+document.querySelectorAll("input,select,textarea").forEach(e=>{if(e.id!=="bgfile"&&e.id!=="charfile"&&e.id!=="fmt")e.addEventListener("input",redraw)});
+$("bgfile").onchange=e=>{const fs=[...e.target.files].slice(0,9);if(!fs.length)return;CI=[];bgImg=null;BGL.faces=[];const many=fs.length>1,arr=new Array(fs.length);let done=0;
+  $("crop").hidden=many;$("colpan").hidden=!many;$("chars").checked=false;c.style.touchAction=many?"":"none";$("mt").value=many?"col":"bg";
+  fs.forEach((f,i)=>{const im=new Image();im.onload=()=>{if(many){arr[i]={img:im,faces:[]};if(++done===fs.length){CI=arr;CI.forEach(l=>detect(l,l.img));draw()}}else{bgImg=im;BGL.img=im;BGL.faces=[];resetCrop();detect(BGL,im);draw()}};im.src=URL.createObjectURL(f)})};
+$("clr").onclick=()=>{bgImg=null;BGL.faces=[];CI=[];$("colpan").hidden=true;$("bgfile").value="";$("chars").checked=true;$("crop").hidden=true;c.style.touchAction="";resetCrop();draw()};
+function resetCrop(){$("sx").value=0;$("zoom").value=100;$("px").value=50;$("py").value=50;$("blur").value=0;$("dark").value=0}
+$("fmt").addEventListener("change",()=>{const v=$("fmt").value.replace("i","").split("x").map(Number);setSize(v[0],v[1]);$("fmtnote").textContent="Current size: "+v[0]+"×"+v[1];redraw()});
+const nudge=d=>{$("sx").value=Math.max(-40,Math.min(40,+$("sx").value+d));redraw()};
+$("shl").onclick=()=>nudge(-2);$("shr").onclick=()=>nudge(2);
+$("shuf").onclick=()=>{SEED+=17;redraw()};
+let drag=null;
+c.addEventListener("pointerdown",e=>{if(markMode){mark(e,c);return}if(!bgImg)return;drag={x:e.clientX,y:e.clientY,sx:+$("sx").value,px:+$("px").value,py:+$("py").value};try{c.setPointerCapture(e.pointerId)}catch(x){}});
+c.addEventListener("pointermove",e=>{
+  if(!drag||!bgImg)return;
+  const rc=c.getBoundingClientRect(),r=Math.max(W/bgImg.width,H/bgImg.height)*($("zoom").value/100),ow=bgImg.width*r-W,oh=bgImg.height*r-H,
+  dx=(e.clientX-drag.x)*(W/rc.width),dy=(e.clientY-drag.y)*(H/rc.height);
+  if(ow>1)$("px").value=Math.max(0,Math.min(100,drag.px-dx/ow*100));else $("sx").value=Math.max(-40,Math.min(40,drag.sx+dx/W*100));
+  if(oh>0)$("py").value=Math.max(0,Math.min(100,drag.py-dy/oh*100));
+  draw()});
+["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>{drag=null}));
+const loadFont=t=>document.fonts&&document.fonts.load?Promise.all([document.fonts.load(`${fw()} 40px "${fam()}"`,t||"অআকখ গল্পের নাম"),document.fonts.load(`${fw()} 22px "${fam()}"`,"গল্পের বাজার")]).catch(()=>{}):Promise.resolve();
+const BGL={faces:[]},CHL={faces:[]},CP=0;
+let CI=[],TL=[],markMode=false,TAB="p1";
+const setMsg=t=>document.querySelectorAll(".fm").forEach(x=>x.textContent=t);
+function redraw(){draw()}
+function geo(){const z=$("zoom").value/100,r=Math.max(W/bgImg.width,H/bgImg.height)*z,w=bgImg.width*r,h=bgImg.height*r;return{x:-(w-W)*$("px").value/100+W*$("sx").value/100,y:-(h-H)*$("py").value/100,w,h}}
+function chGeo(){const h=H*$("cs").value/100,w=h*cimg.width/cimg.height;return{x:(W-w)*$("cx").value/100,y:H-h,w,h}}
+function coverFill(t){
+  const r=Math.max(W/bgImg.width,H/bgImg.height),w=bgImg.width*r,h=bgImg.height*r;
+  t.save();t.fillStyle="#000";t.fillRect(0,0,W,H);
+  if("filter" in t){t.filter="blur(28px)";t.drawImage(bgImg,(W-w)/2-60,(H-h)/2-60,w+120,h+120);t.filter="none"}
+  else t.drawImage(bgImg,(W-w)/2,(H-h)/2,w,h);
+  t.fillStyle="rgba(0,0,0,.35)";t.fillRect(0,0,W,H);t.restore()}
+function imgTo(t,bl){
+  const{x:x0,y:y0,w,h}=geo(),gap=x0>1||y0>1||x0+w<W-1||y0+h<H-1;
+  if(!bl){if(gap)coverFill(t);t.drawImage(bgImg,x0,y0,w,h);return}
+  /* Blur WITHOUT zoom: draw the photo exactly as framed (same crop), pad the edges by
+     mirroring so the blur doesn't fade at the borders, then blur that padded copy and
+     place it back at its original position and scale. */
+  const pad=Math.ceil(bl*2.5),PW=W+2*pad,PH=H+2*pad;
+  const base=document.createElement("canvas");base.width=W;base.height=H;
+  {const bq=base.getContext("2d");if(gap)coverFill(bq);bq.drawImage(bgImg,x0,y0,w,h)}
+  const pc=document.createElement("canvas");pc.width=PW;pc.height=PH;const q=pc.getContext("2d");
+  q.drawImage(base,pad,pad);
+  /* mirrored tiles */
+  const tile=(dx,dy,fx,fy)=>{q.save();q.translate(pad+dx*W+(fx?W:0),pad+dy*H+(fy?H:0));q.scale(fx?-1:1,fy?-1:1);q.drawImage(base,0,0);q.restore()};
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;tile(dx,dy,dx!==0,dy!==0)}
+  if("filter" in t){t.save();t.filter=`blur(${bl}px)`;t.drawImage(pc,-pad,-pad);t.restore()}
+  else{const k=Math.max(.02,1/(1+bl*.6)),o=document.createElement("canvas");o.width=Math.max(8,Math.round(PW*k));o.height=Math.max(8,Math.round(PH*k));o.getContext("2d").drawImage(pc,0,0,o.width,o.height);t.imageSmoothingEnabled=true;t.drawImage(o,-pad,-pad,PW,PH)}
+}
+function blurFaces(t,im,gx,faces,str){
+  for(const f of faces){
+    const cx=gx.x+f.x*gx.w,cy=gx.y+f.y*gx.h,rx=f.w*gx.w*.75,ry=f.h*gx.h*.85,bw=Math.max(4,Math.ceil(rx*2)),bh=Math.max(4,Math.ceil(ry*2)),x0=cx-rx,y0=cy-ry,eff=Math.max(str,Math.min(rx,ry)*.22),T=document.createElement("canvas");
+    T.width=bw;T.height=bh;const q=T.getContext("2d");
+    if("filter" in q){q.filter=`blur(${eff}px)`;q.drawImage(im,gx.x-x0,gx.y-y0,gx.w,gx.h);q.filter="none"}
+    else{const k=Math.max(.03,1/(1+eff*.5)),S=document.createElement("canvas");S.width=Math.max(2,Math.round(bw*k));S.height=Math.max(2,Math.round(bh*k));S.getContext("2d").drawImage(im,(gx.x-x0)*k,(gx.y-y0)*k,gx.w*k,gx.h*k);q.imageSmoothingEnabled=true;q.drawImage(S,0,0,bw,bh)}
+    q.globalCompositeOperation="destination-in";q.translate(bw/2,bh/2);q.scale(bw/2,bh/2);const gr=q.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,"#fff");gr.addColorStop(.62,"#fff");gr.addColorStop(1,"rgba(255,255,255,0)");q.fillStyle=gr;q.fillRect(-1,-1,2,2);
+    t.drawImage(T,x0,y0)}}
+const faceFx=(im,gx,L)=>{if($("fon").checked)blurFaces(g,im,gx,L.faces,+$("fstr").value)};
+async function detect(L,im){
+  if(!("FaceDetector" in window)){setMsg("This browser has no automatic face detection, so faces are not covered yet. Open the Face Blur tab, press \"Mark a face\" and tap each face.");return}
+  try{const r=await new FaceDetector({fastMode:true,maxDetectedFaces:10}).detect(im);r.forEach(o=>{const b=o.boundingBox;L.faces.push({x:(b.x+b.width/2)/im.width,y:(b.y+b.height*.45)/im.height,w:b.width*1.3/im.width,h:b.height*1.5/im.height})});setMsg(r.length?r.length+(r.length>1?" faces":" face")+" detected and blurred. If wrong, fix it in the Face Blur tab.":"No face detected. If the photo has a face, mark it yourself in the Face Blur tab.")}catch(e){setMsg("Auto-detect did not work. Mark faces yourself in the Face Blur tab.")}
+  redraw()}
+function mark(e,cv){
+  const rc=cv.getBoundingClientRect(),px=(e.clientX-rc.left)*cv.width/rc.width,py=(e.clientY-rc.top)*cv.height/rc.height,t=$("mt").value;let L,gx,x=px,y=py;
+  if(t==="bg"&&bgImg){L=BGL;gx=geo()}else if(t==="ch"&&cimg){L=CHL;gx=chGeo()}
+  else if(t==="col"){for(let i=TL.length-1;i>=0;i--){const q=TL[i],dx=px-q.cx,dy=py-q.cy,co=Math.cos(q.rot),si=Math.sin(q.rot),lx=dx*co+dy*si,ly=-dx*si+dy*co;if(Math.abs(lx)<=q.w/2&&Math.abs(ly)<=q.h/2){L=q.L;gx=q.gx;x=lx;y=ly;break}}}
+  if(!L)return;const im=L.img,w=$("fsz").value/100;L.faces.push({x:(x-gx.x)/gx.w,y:(y-gx.y)/gx.h,w,h:w*1.25*im.width/im.height});redraw()}
+const tg=()=>{const t=$("mt").value;return t==="bg"?[BGL]:t==="ch"?[CHL]:CI};
+$("mark").onclick=()=>{markMode=!markMode;$("mark").textContent=markMode?"Mark mode on: tap the photo (press again to stop)":"Mark a face (tap the photo)";$("mark").classList.toggle("g",!markMode);c.style.touchAction=markMode||bgImg?"none":""};
+$("funo").onclick=()=>{const a=tg();for(let i=a.length-1;i>=0;i--)if(a[i].faces.length){a[i].faces.pop();break}redraw()};
+$("fclr").onclick=()=>{tg().forEach(l=>l.faces=[]);redraw()};
+$("fauto").onclick=()=>tg().forEach(l=>{l.faces=[];if(l.img)detect(l,l.img)});
+function rr(t,x,y,w,h,r){r=Math.min(r,w/2,h/2);t.beginPath();t.moveTo(x+r,y);t.arcTo(x+w,y,x+w,y+h,r);t.arcTo(x+w,y+h,x,y+h,r);t.arcTo(x,y+h,x,y,r);t.arcTo(x,y,x+w,y,r);t.closePath()}
+function gridIn(x0,y0,w0,h0,k,G){const T=[],cols=Math.max(1,Math.round(Math.sqrt(k*w0/h0))),rows=Math.ceil(k/cols),ch=(h0-G*(rows+1))/rows;for(let r=0;r<rows;r++){const m=Math.min(cols,k-r*cols),cw=(w0-G*(m+1))/m;for(let j=0;j<m;j++)T.push({x:x0+G+j*(cw+G),y:y0+G+r*(ch+G),w:cw,h:ch})}return T}
+function layout(l,n,Wd,Ht,G){
+  if(l==="grid"||n===1)return gridIn(0,0,Wd,Ht,n,G);
+  if(l==="hero"){if(Wd>=Ht){const hw=Wd*.58;return[{x:G,y:G,w:hw-1.5*G,h:Ht-2*G}].concat(gridIn(hw-G/2,0,Wd-hw+G/2,Ht,n-1,G))}const hh=Ht*.5;return[{x:G,y:G,w:Wd-2*G,h:hh-1.5*G}].concat(gridIn(0,hh-G/2,Wd,Ht-hh+G/2,n-1,G))}
+  if(l==="cols")return Array.from({length:n},(_,i)=>({x:G+i*((Wd-G)/n),y:G+(i%2)*Ht*.05,w:(Wd-G)/n-G,h:Ht-2*G-(i%2)*Ht*.05}));
+  if(l==="circles")return gridIn(0,0,Wd,Ht,n,G).map(q=>{const d=Math.min(q.w,q.h);return{x:q.x+(q.w-d)/2,y:q.y+(q.h-d)/2,w:d,h:d,sh:"c"}});
+  if(l==="polaroid"){const cols=Math.max(1,Math.round(Math.sqrt(n*Wd/Ht))),rows=Math.ceil(n/cols),bs=Math.min(Wd/cols,Ht/rows)*1.05;return Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),j=i%cols,m=Math.min(cols,n-r*cols),cx=Wd*(j+.5+(cols-m)/2)/cols+(rnd(i+3)-.5)*bs*.12,cy=Ht*(r+.5)/rows+(rnd(i+9)-.5)*bs*.12;return{x:cx-bs*.36,y:cy-bs*.41,w:bs*.72,h:bs*.72,rot:(rnd(i+1)-.5)*.35,pol:1}})}
+  if(l==="diag"){const s=Ht*.2,sw=(Wd+2*s)/n;return Array.from({length:n},(_,i)=>{const a=-s+i*sw+G/2,b=-s+(i+1)*sw-G/2;return{x:a-s,y:0,w:b-a+2*s,h:Ht,poly:[[a+s,0],[b+s,0],[b-s,Ht],[a-s,Ht]]}})}
+  if(Wd>=Ht){const fh=Ht*.5,fw=(Wd-G*(n+1))/n;return Array.from({length:n},(_,i)=>({x:G+i*(fw+G),y:(Ht-fh)/2,w:fw,h:fh}))}
+  const fw=Wd*.6,fh=(Ht-G*(n+1))/n;return Array.from({length:n},(_,i)=>({x:(Wd-fw)/2,y:G+i*(fh+G),w:fw,h:fh}))}
+function colTo(t,CW,CH){
+  const sc=CW/1200,n=CI.length,G=+$("gap").value*sc,R=+$("rad").value*sc;
+  t.fillStyle=$("colbg").value;t.fillRect(0,0,CW,CH);TL=[];
+  layout($("lay").value,n,CW,CH,G).forEach((q,i)=>{const L=CI[i%n],im=L.img,cx=q.x+q.w/2,cy=q.y+q.h/2,rot=q.rot||0;t.save();t.translate(cx,cy);t.rotate(rot);
+    if(q.pol){const pd=q.w*.07;t.shadowColor="rgba(0,0,0,.45)";t.shadowBlur=22*sc;t.fillStyle="#fbfaf5";t.fillRect(-q.w/2-pd,-q.h/2-pd,q.w+2*pd,q.h+pd*3.6);t.shadowBlur=0}
+    if(q.poly){t.beginPath();q.poly.forEach((v,k)=>t[k?"lineTo":"moveTo"](v[0]-cx,v[1]-cy));t.closePath()}else rr(t,-q.w/2,-q.h/2,q.w,q.h,q.pol?3:R);
+    t.clip();const r=Math.max(q.w/im.width,q.h/im.height),w=im.width*r,h=im.height*r,gx={x:-q.w/2+(q.w-w)/2,y:-q.h/2+(q.h-h)*.3,w,h};
+    t.drawImage(im,gx.x,gx.y,w,h);if($("fon").checked)blurFaces(t,im,gx,L.faces,+$("fstr").value);
+    t.restore();TL.push({L,cx,cy,rot,w:q.w,h:q.h,gx})})}
+$("ccyc").onclick=()=>{CI.push(CI.shift());redraw()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.classList.toggle("g",x!==b)});document.querySelectorAll(".pane").forEach(q=>q.hidden=q.id!==b.dataset.t)});
+$("charfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cimg=im;CHL.img=im;CHL.faces=[];detect(CHL,im);$("chars").checked=true;$("cpan").hidden=false;draw()};im.src=URL.createObjectURL(f)};
+$("cclr").onclick=()=>{cimg=null;CHL.faces=[];$("charfile").value="";$("cpan").hidden=true;draw()};
+buildGallery();draw();
+loadFont().then(redraw);
+$("title").addEventListener("input",()=>loadFont($("title").value).then(redraw));
+$("font").addEventListener("change",()=>loadFont($("title").value).then(redraw));
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
